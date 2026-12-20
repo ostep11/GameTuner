@@ -1,0 +1,117 @@
+{
+  "about": "Per-game knowledge base. 'verified': true = the value list/meaning comes from the game's own config file comments or official docs and was checked against a real file. false = taken from community samples, not yet checked on a real install. refFps/cpuFps are ROUGH estimates (RTX 3060 Ti-class GPU / Ryzen 5 5600-class CPU at 1440p) - the Observed FPS box calibrates them.",
+  "games": [
+    {
+      "id": "cod",
+      "name": "Call of Duty / Warzone",
+      "match": ["call of duty", "warzone", "\\bcod\\b", "black ops", "modern warfare"],
+      "refFps": 70,
+      "cpuFps": 200,
+      "format": "cod",
+      "files": [
+        { "dir": "{LOCALAPPDATA}\\Activision\\Call of Duty\\players", "filter": "s.1.0.cod*.txt", "recurse": false },
+        { "dir": "{DOCS}\\Call of Duty\\players", "filter": "s.1.0.cod*.txt", "recurse": false },
+        { "dir": "{DOCS}\\Call of Duty\\players", "filter": "options.*.cst", "recurse": false }
+      ],
+      "tips": [
+        "Close Call of Duty AND the Battle.net/Steam launcher before applying, or the game rewrites its settings on exit.",
+        "DLSS Frame Generation is not touched - RTX 30-series cards do not support it.",
+        "NVIDIA Reflex is already the right choice for latency; the app never turns it off."
+      ],
+      "settings": [
+        { "key": "VSync", "role": "vsync", "off": "disabled", "verified": true },
+        { "key": "MaxFpsInGame", "role": "cap", "verified": true },
+        { "key": "MotionBlur", "role": "off", "off": "Off", "verified": true, "why": "Motion blur smears targets while you aim." },
+        { "key": "WeaponMotionBlur", "role": "off", "off": "false", "verified": true, "why": "Weapon motion blur hides the weapon when moving." },
+        { "key": "EnableVelocityBasedBlur", "role": "off", "off": "false", "verified": true, "why": "Radial blur at speed reduces clarity." },
+        { "key": "DofEnable", "role": "off", "off": "Off", "when": "balanced", "verified": true, "why": "Depth of field blurs parts of the image." },
+
+        { "key": "ShadowQuality", "role": "ladder", "cat": "shadow", "verified": true },
+        { "key": "ShadowFilteringQuality", "role": "ladder", "cat": "shadow", "verified": true },
+        { "key": "ScreenSpaceShadowQuality", "role": "ladder", "cat": "shadow", "verified": true },
+        { "key": "SSRQuality", "role": "ladder", "cat": "reflect", "verified": true },
+        { "key": "AmbientLightingQuality", "role": "ladder", "cat": "gi", "verified": true },
+        { "key": "VolumetricQuality", "role": "ladder", "cat": "volumetric", "verified": true },
+        { "key": "WeatherGridVolumesQuality", "role": "ladder", "cat": "volumetric", "verified": true },
+        { "key": "ParticleQuality", "role": "ladder", "cat": "effects", "verified": true },
+        { "key": "DeferredPhysics", "role": "ladder", "cat": "effects", "verified": true },
+        { "key": "ModelQuality", "role": "ladder", "cat": "mesh", "verified": true },
+        { "key": "TerrainQuality", "role": "ladder", "cat": "mesh", "verified": true },
+        { "key": "Tessellation", "role": "ladder", "cat": "mesh", "verified": true },
+        { "key": "ShaderQuality", "role": "ladder", "cat": "shading", "order": "desc", "verified": true },
+        { "key": "ShadingQuality", "role": "ladder", "cat": "shading", "verified": true },
+        { "key": "DepthOfFieldQuality", "role": "ladder", "cat": "post", "verified": true },
+        { "key": "WaterCausticsMode", "role": "ladder", "cat": "water", "verified": true },
+
+        { "key": "TextureFilter", "role": "aniso", "verified": true, "why": "Anisotropic filtering is almost free and makes distant ground textures sharper." },
+        { "key": "TextureQuality", "role": "keep", "verified": true, "why": "0 = best, 3 = worst. Kept as-is: it costs VRAM, not FPS." },
+        { "key": "DxrMode", "role": "off", "off": "Off", "verified": true, "why": "Ray tracing costs a huge amount of FPS." },
+
+        { "key": "DLSSPerfModeMP", "role": "lever", "verified": true, "requires": { "key": "AATechniquePreferredMP", "equals": "DLSS" },
+          "scaleMap": { "Ultra Performance": 0.333, "Maximum Performance": 0.5, "Balanced": 0.58, "Maximum Quality": 0.667, "Native Resolution": 1.0 },
+          "why": "DLSS render scale." },
+        { "key": "AMDSuperResolution2Quality", "role": "lever", "verified": true, "requires": { "key": "AATechniquePreferredMP", "equals": "FSR AA" },
+          "scaleMap": { "Ultra Performance": 0.333, "Maximum Performance": 0.5, "Balanced": 0.58, "Maximum Quality": 0.667, "Native Resolution": 1.0 },
+          "why": "FSR render scale." }
+      ]
+    },
+    {
+      "id": "r6siege",
+      "name": "Rainbow Six Siege",
+      "match": ["rainbow\\s*six", "\\br6\\b", "siege"],
+      "refFps": 160,
+      "cpuFps": 330,
+      "format": "ini",
+      "learn": { "section": "CUSTOM_QUALITY" },
+      "files": [
+        { "dir": "{DOCS}\\My Games\\Rainbow Six - Siege", "filter": "GameSettings.ini", "recurse": true }
+      ],
+      "tips": [
+        "Close Siege and Ubisoft Connect before applying.",
+        "Siege stores most quality options as plain index numbers (the Ultra preset writes 0 for several of them), so the direction of each scale is not documented in the file. Until a scale is confirmed the app lists those options as advice instead of changing them blindly. Use Teach scales to confirm them: set an option to its lowest in-game, and the app records which number that was.",
+        "NVIDIA's own Siege guide: Shading Quality has the biggest FPS impact (Medium is the sweet spot), Ambient Occlusion is next, Reflection Quality can go to Low with little visual loss, Depth of Field off gains ~4 FPS, LOD Quality should stay high (enemy heads turn into triangles when low) and Texture Quality only costs VRAM.",
+        "Apply the advice rows in-game under Options > Graphics, then rescan: the app re-reads the file."
+      ],
+      "settings": [
+        { "key": "VSync", "section": "DISPLAY_SETTINGS", "role": "vsync", "off": "0", "verified": true },
+        { "key": "FPSLimit", "section": "DISPLAY", "role": "cap", "verified": true },
+        { "key": "NVReflex", "section": "DISPLAY", "role": "keep", "verified": true, "why": "0 off / 1 Reflex on / 2 Reflex + Boost. Reflex lowers latency - kept." },
+        { "key": "DOF", "section": "CUSTOM_QUALITY", "role": "advice", "learnCat": "post", "verified": false, "why": "Turn Zoom-In Depth of Field OFF in-game (blurs your gun when aiming; NVIDIA measured about +4 FPS)." },
+        { "key": "LensEffects", "section": "CUSTOM_QUALITY", "role": "advice", "learnCat": "effects", "verified": false, "why": "Lens effects (flares/dirt) hurt visibility - set to the lowest/off option in-game." },
+        { "key": "Reflection", "section": "CUSTOM_QUALITY", "role": "advice", "learnCat": "reflect", "verified": false, "why": "Reflection Quality: Low costs almost no visual quality (NVIDIA)." },
+        { "key": "AO", "section": "CUSTOM_QUALITY", "role": "advice", "learnCat": "ao", "verified": false, "why": "Ambient occlusion is expensive: SSBC if you need frames, HBAO+ only with headroom." },
+        { "key": "Lighting", "section": "CUSTOM_QUALITY", "role": "advice", "learnCat": "gi", "verified": false, "why": "Likely 'Shading Quality' - the single biggest FPS setting in Siege. Medium is the sweet spot." },
+        { "key": "Shadow", "section": "CUSTOM_QUALITY", "role": "advice", "learnCat": "shadow", "verified": false, "why": "Shadow Quality: High is fine; lower only if you are short of frames." },
+        { "key": "Geometry", "section": "CUSTOM_QUALITY", "role": "advice", "learnCat": "mesh", "v": 1.3, "verified": false, "why": "Likely LOD Quality: keep it high (cheap, and low makes enemy heads harder to see)." },
+        { "key": "Texture", "section": "CUSTOM_QUALITY", "role": "advice", "verified": false, "why": "Texture Quality costs VRAM, not FPS - your 8 GB handles High at 1440p." },
+        { "key": "TextureFiltering", "section": "CUSTOM_QUALITY", "role": "advice", "learnRole": "aniso", "verified": false, "why": "Anisotropic 16x is nearly free on modern GPUs." }
+      ]
+    },
+    {
+      "id": "apex",
+      "name": "Apex Legends",
+      "match": ["apex"],
+      "refFps": 100,
+      "cpuFps": 250,
+      "format": "kv",
+      "files": [
+        { "dir": "{SAVEDGAMES}\\Respawn\\Apex\\local", "filter": "videoconfig.txt", "recurse": false }
+      ],
+      "tips": [
+        "Close Apex and the EA app/Steam before applying.",
+        "Apex rewrites videoconfig.txt on exit. If your changes vanish, mark the file read-only in its properties after applying.",
+        "These Apex entries come from community config samples and have NOT been checked against a real install yet - only the clear on/off settings are applied automatically."
+      ],
+      "settings": [
+        { "key": "setting.mat_vsync_mode", "role": "vsync", "off": "0", "verified": true },
+        { "key": "setting.volumetric_lighting", "role": "ladder", "cat": "volumetric", "values": ["0", "1"], "verified": false },
+        { "key": "setting.ssao_enabled", "role": "ladder", "cat": "ao", "values": ["0", "1"], "verified": false },
+        { "key": "setting.shadow_enable", "role": "ladder", "cat": "shadow", "values": ["0", "1"], "verified": false },
+        { "key": "setting.csm_enabled", "role": "ladder", "cat": "shadow", "values": ["0", "1"], "verified": false },
+        { "key": "setting.mat_forceaniso", "role": "aniso", "values": ["0", "2", "4", "8", "16"], "verified": false, "why": "Anisotropic filtering is almost free." },
+        { "key": "setting.cl_gib_allow", "role": "off", "off": "0", "verified": false, "why": "Fewer gib particles." },
+        { "key": "setting.cl_ragdoll_maxcount", "role": "keep", "verified": false, "why": "Ragdoll count - kept." }
+      ]
+    }
+  ]
+}

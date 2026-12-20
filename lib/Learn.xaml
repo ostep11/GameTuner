@@ -1,0 +1,53 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Teach scales" Width="720" Height="760" MinWidth="620" MinHeight="600"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}"
+        FontFamily="Segoe UI" FontSize="13" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="34,26,34,26">
+      <TextBlock x:Name="tbLearnTitle" FontFamily="Bahnschrift" FontWeight="SemiBold" FontSize="26" Text="Teach the app this game's scales"/>
+      <TextBlock x:Name="tbLearnIntro" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,6,0,18" LineHeight="20"/>
+
+      <Grid Margin="0,0,0,6">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <TextBlock Text="1" FontFamily="Bahnschrift" FontWeight="SemiBold" FontSize="18" Foreground="{DynamicResource Led}"/>
+        <StackPanel Grid.Column="1">
+          <TextBlock TextWrapping="Wrap" Text="Close the game, then save a snapshot of its settings file."/>
+          <Button x:Name="btnSnap" Style="{DynamicResource NeoButton}" Content="Take snapshot" HorizontalAlignment="Left" Margin="0,10,0,12"/>
+        </StackPanel>
+      </Grid>
+      <Grid Margin="0,0,0,6">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <TextBlock Text="2" FontFamily="Bahnschrift" FontWeight="SemiBold" FontSize="18" Foreground="{DynamicResource Led}"/>
+        <TextBlock Grid.Column="1" TextWrapping="Wrap" Margin="0,0,0,12" LineHeight="20" Text="Start the game and open Options, then Graphics. Set one option to its lowest value, apply it, and quit the game so it saves."/>
+      </Grid>
+      <Grid Margin="0,0,0,6">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <TextBlock Text="3" FontFamily="Bahnschrift" FontWeight="SemiBold" FontSize="18" Foreground="{DynamicResource Led}"/>
+        <StackPanel Grid.Column="1">
+          <TextBlock TextWrapping="Wrap" LineHeight="20" Text="Type the option's name as the game shows it, then tell the app what you set it to."/>
+          <TextBlock Style="{DynamicResource Label}" Text="Option name" Margin="3,12,0,0"/>
+          <TextBox x:Name="tbLearnLabel" Style="{DynamicResource NeoInput}" Width="300" HorizontalAlignment="Left" ToolTip="For example: Shadow quality, Reflection quality, Ambient occlusion"/>
+          <StackPanel Orientation="Horizontal" Margin="-8,0,0,0">
+            <Button x:Name="btnLow" Style="{DynamicResource NeoPrimary}" Content="I set it to the lowest"/>
+            <Button x:Name="btnHigh" Style="{DynamicResource NeoButton}" Content="I set it to the highest"/>
+          </StackPanel>
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12" LineHeight="18" Margin="0,4,0,0"
+                     Text="Lowest lets the app turn that option down when you need frames. Highest is only needed for options it should raise, like texture filtering. Repeat steps 2 and 3 for each option."/>
+        </StackPanel>
+      </Grid>
+
+      <ContentControl Style="{DynamicResource Well}" Margin="0,22,0,0" Padding="20,16">
+        <StackPanel>
+          <TextBlock x:Name="tbLearnLog" TextWrapping="Wrap" FontWeight="SemiBold" Text="No snapshot yet."/>
+          <TextBlock x:Name="tbLearned" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="20" Foreground="{DynamicResource Muted}"/>
+        </StackPanel>
+      </ContentControl>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,-8,0">
+        <Button x:Name="btnForget" Style="{DynamicResource NeoButton}" Content="Forget what it learned"/>
+        <Button x:Name="btnLearnClose" Style="{DynamicResource NeoButton}" Content="Done"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Window>
