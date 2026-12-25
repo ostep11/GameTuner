@@ -195,15 +195,27 @@ function Get-GtMonitorPlan($main, $target) {
         # them, so they are listed but left unticked
         $optional = ($script:GtGainCodes -contains $code) -and -not $mainIsUser
         $row.Main = Format-GtLevel $mv
+        $max = 100
+        if ($tv -and $tv.Max -gt 0) { $max = $tv.Max }
+        $new = ConvertTo-GtScaled $mv.Cur $mv.Max $max
+        # factor in the two models: rated brightness, and the white each one reports
+        if ($code -eq 0x10 -and $main.Spec -and $target.Spec) {
+            $new = Get-GtMatchedBrightness $mv.Cur $mv.Max $main.Spec.nits $target.Spec.nits $max
+            if ($new -eq $max -and $main.Spec.nits * $mv.Cur / $mv.Max -gt $target.Spec.nits) { $row.Note = 'This monitor cannot get as bright as the main one.' }
+        }
+        $channel = [array]::IndexOf(@(0x16, 0x18, 0x1A), $code)
+        if ($channel -ge 0 -and -not $optional) {
+            $factor = @(Get-GtWhiteCorrection $main.Edid $target.Edid)[$channel]
+            $new = [int][math]::Round($new * $factor, [MidpointRounding]::AwayFromZero)
+        }
         if ($tv -and $tv.Max -gt 0) {
-            $new = ConvertTo-GtScaled $mv.Cur $mv.Max $tv.Max
             $row.Now = Format-GtLevel $tv
             $row.Value = $new
             $row.SetTo = Format-GtLevel ([pscustomobject]@{ Cur = $new; Max = $tv.Max })
             $row.CanApply = ($new -ne $tv.Cur)
-            if ($optional -and $row.CanApply) { $row.Tick = $false; $row.Note = 'Optional: may do nothing on a fixed color preset.' }
+            if ($optional -and $row.CanApply) { $row.Tick = $false; $row.Note = "Unticked to keep this monitor's own $(Get-GtPresetName $mainPreset) tuning." }
         } else {
-            $row.SetTo = '{0}%' -f (ConvertTo-GtScaled $mv.Cur $mv.Max 100)
+            $row.SetTo = "$new%"
             $row.Note = 'The PC cannot set this one. Use the monitor buttons.'
         }
         $rows += $row
@@ -256,7 +268,9 @@ function Get-GtMonitors {
         $m = [pscustomobject]@{
             Number = $n; Name = $name; Label = $label; Key = "$($s.DevicePath)"; Primary = $s.Primary; Handle = $s.Handle
             X = $s.X; Y = $s.Y; Width = $s.Width; Height = $s.Height; Values = @{}; Presets = @()
+            Spec = $null; Edid = (Get-GtEdid $s.DevicePath)
         }
+        if ($p.Count -ge 2) { $m.Spec = Get-GtModelSpec $p[1] }
         if (-not $m.Key) { $m.Key = $s.Device }
         Read-GtMonitorValues $m
         if ($m.Values.Count -gt 0) { $m.Presets = @(Get-GtCapPresets ([GtDdc]::Capabilities($s.Handle))) }
@@ -407,6 +421,8 @@ function Format-GtMonitorReport($monitors, $main) {
         if ($c -eq 0x14) { $v = Get-GtPresetName (Get-GtPresetValue $main) }
         $lines += "  $($s.Name): $v"
     }
+    $factors = Get-GtMatchFactors $monitors $main
+    if ($factors) { $lines += ''; $lines += $factors }
     foreach ($t in @($monitors | Where-Object { $_.Number -ne $main.Number })) {
         $lines += ''
         $lines += "Set $($t.Label) to:"

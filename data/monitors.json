@@ -1,0 +1,5 @@
+{
+  "_about": "Published figures per model, keyed by the maker and product code the monitor reports. nits is the rated full brightness.",
+  "AOC2702": { "nits": 250, "panel": "VA", "sure": true, "source": "AOC spec sheet for the Q27G2 family" },
+  "SPT099D": { "nits": 250, "panel": "unknown", "sure": false, "source": "Sceptre sells several E24 variants under this code (rated 250 to 320); 250 is assumed" }
+}
