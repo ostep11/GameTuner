@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="GameTuner" Width="1280" Height="860" MinWidth="1060" MinHeight="700"
+        Title="SM Tuner" Width="1280" Height="920" MinWidth="1060" MinHeight="700"
         WindowStartupLocation="CenterScreen" Background="#DDE3E0"
         FontFamily="Segoe UI" FontSize="13" Foreground="#26312E" UseLayoutRounding="True">
   <Window.Resources>
@@ -199,7 +199,26 @@
     </Style>
   </Window.Resources>
 
-  <Grid Margin="8">
+  <DockPanel>
+    <!-- ===== app bar: the name, the three areas, updates ===== -->
+    <Grid DockPanel.Dock="Top" Margin="26,14,22,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="SM Tuner" FontFamily="{StaticResource Instrument}" FontWeight="SemiBold" FontSize="28" VerticalAlignment="Center" Margin="0,0,30,0"/>
+      <Grid Grid.Column="1" Width="600" HorizontalAlignment="Left">
+        <Border CornerRadius="16" BorderThickness="2" Background="{StaticResource InsetFill}" BorderBrush="{StaticResource InsetEdge}"/>
+        <UniformGrid Columns="3" Margin="3">
+          <RadioButton x:Name="navGame" Style="{StaticResource Seg}" GroupName="nav" Content="Game tuner" IsChecked="True"/>
+          <RadioButton x:Name="navSens" Style="{StaticResource Seg}" GroupName="nav" Content="Sensitivity"/>
+          <RadioButton x:Name="navMonitor" Style="{StaticResource Seg}" GroupName="nav" Content="Monitor color match"/>
+        </UniformGrid>
+      </Grid>
+      <Button x:Name="btnUpdate" Grid.Column="2" Style="{StaticResource NeoButton}" Content="Check for updates" Padding="14,9" Margin="8,0,0,0"/>
+    </Grid>
+
+    <Grid>
+    <Grid x:Name="pageSens" Visibility="Collapsed"/>
+    <Grid x:Name="pageMonitor" Visibility="Collapsed"/>
+    <Grid x:Name="pageGame" Margin="8">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="330"/>
       <ColumnDefinition Width="*"/>
@@ -208,14 +227,7 @@
     <!-- ===== the rig: flat on the surface, no card around it ===== -->
     <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="18,14,6,10">
       <StackPanel Margin="0,0,14,0">
-        <TextBlock Text="GameTuner" FontFamily="{StaticResource Instrument}" FontWeight="SemiBold" FontSize="32" Foreground="{StaticResource Ink}"/>
         <TextBlock Text="Tunes a game's real settings file toward your frame rate." Style="{StaticResource Label}" TextWrapping="Wrap" Margin="2,2,0,6"/>
-        <StackPanel Orientation="Horizontal" Margin="-6,0,0,4">
-          <Button x:Name="btnSens" Style="{StaticResource NeoButton}" Content="Mouse sensitivity" Margin="0,8,4,8" Padding="14,9"/>
-          <Button x:Name="btnUpdate" Style="{StaticResource NeoButton}" Content="Check for updates" Margin="4,8,0,8" Padding="14,9"/>
-        </StackPanel>
-
-        <Button x:Name="btnMonitor" Style="{StaticResource NeoButton}" Content="Monitor color match" Margin="-6,0,0,6" Padding="14,9" HorizontalAlignment="Left"/>
 
         <TextBlock Text="Graphics card" Style="{StaticResource Heading}"/>
         <TextBox x:Name="tbGpu" Style="{StaticResource NeoInput}"/>
@@ -354,5 +366,7 @@
         </StackPanel>
       </Grid>
     </Grid>
-  </Grid>
+    </Grid>
+    </Grid>
+  </DockPanel>
 </Window>

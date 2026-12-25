@@ -1,4 +1,4 @@
-﻿# GameTuner - scans a game's real settings files and tunes them toward your FPS target.
+﻿# SM Tuner (file names keep "GameTuner" so installed copies can still update) - scans a game's real settings files and tunes them toward your FPS target.
 #   GUI:  Start-GameTuner.bat
 #   CLI:  powershell -File GameTuner.ps1 -Cli -GameId cod -Observed 110 [-Mode Balanced|Visibility|Quality] [-Apply]
 #         powershell -File GameTuner.ps1 -MonitorReport [-MainMonitor 2]   (reads only)
@@ -227,7 +227,7 @@ function Show-Result($r, $game) {
 
 function Invoke-Scan {
     $sel = (UI 'lbGames').SelectedItem
-    if (-not $sel) { [void][Windows.MessageBox]::Show('Pick a game tile first.', 'GameTuner'); return }
+    if (-not $sel) { [void][Windows.MessageBox]::Show('Pick a game tile first.', 'SM Tuner'); return }
     $g = $sel.Game
     $prof = Get-UiProfile; Save-GtProfile $prof
     $paths = @(Find-GtGameFiles $g)
@@ -253,10 +253,10 @@ function Invoke-Scan {
         Set-Status 'Detecting hardware...'
         $p = Get-GtHardware; Save-GtProfile $p; Set-UiFromProfile $p
         Set-Status 'PC re-detected and saved.'
-    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
 (UI 'btnSaveProfile').Add_Click({
-    try { Save-GtProfile (Get-UiProfile); Set-Status 'Profile saved.' } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    try { Save-GtProfile (Get-UiProfile); Set-Status 'Profile saved.' } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
 (UI 'lbGames').Add_SelectionChanged({
     $sel = (UI 'lbGames').SelectedItem
@@ -266,15 +266,15 @@ function Invoke-Scan {
     }
 })
 (UI 'btnScan').Add_Click({
-    try { Invoke-Scan } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    try { Invoke-Scan } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
 (UI 'btnApply').Add_Click({
     try {
         $sel = (UI 'lbGames').SelectedItem
-        if (-not $sel -or -not $script:Last) { [void][Windows.MessageBox]::Show('Scan a game first.', 'GameTuner'); return }
+        if (-not $sel -or -not $script:Last) { [void][Windows.MessageBox]::Show('Scan a game first.', 'SM Tuner'); return }
         $chosen = @((UI 'dgChanges').ItemsSource | Where-Object { $_.Apply } | ForEach-Object { $_.Change })
-        if ($chosen.Count -eq 0) { [void][Windows.MessageBox]::Show('No changes are ticked.', 'GameTuner'); return }
-        $ans = [Windows.MessageBox]::Show("Apply $($chosen.Count) change(s) to $($sel.Name)?`n`nClose the game and its launcher first, or it will overwrite them when it exits. A backup is saved before anything is written.", 'GameTuner', 'YesNo', 'Question')
+        if ($chosen.Count -eq 0) { [void][Windows.MessageBox]::Show('No changes are ticked.', 'SM Tuner'); return }
+        $ans = [Windows.MessageBox]::Show("Apply $($chosen.Count) change(s) to $($sel.Name)?`n`nClose the game and its launcher first, or it will overwrite them when it exits. A backup is saved before anything is written.", 'SM Tuner', 'YesNo', 'Question')
         if ($ans -ne 'Yes') { return }
         $res = Invoke-GtApply $chosen $sel.Name
         $msg = "Applied $($res.Applied) change(s). Backup: $($res.BackupDir)"
@@ -282,20 +282,20 @@ function Invoke-Scan {
         Set-Status $msg
         Invoke-Scan
         Set-Status $msg
-    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
 (UI 'btnRestore').Add_Click({
     try {
         $sel = (UI 'lbGames').SelectedItem
         $name = ''; if ($sel) { $name = $sel.Name }
         $bk = @(Get-GtBackups $name) | Select-Object -First 1
-        if (-not $bk) { [void][Windows.MessageBox]::Show('No backup found for this game yet.', 'GameTuner'); return }
-        $ans = [Windows.MessageBox]::Show("Restore the backup from $($bk.Created)?`nThis overwrites the game's current settings file.", 'GameTuner', 'YesNo', 'Question')
+        if (-not $bk) { [void][Windows.MessageBox]::Show('No backup found for this game yet.', 'SM Tuner'); return }
+        $ans = [Windows.MessageBox]::Show("Restore the backup from $($bk.Created)?`nThis overwrites the game's current settings file.", 'SM Tuner', 'YesNo', 'Question')
         if ($ans -ne 'Yes') { return }
         $n = Restore-GtBackup $bk.Dir
         Invoke-Scan
         Set-Status "Restored $n file(s) from $($bk.Created)."
-    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
 (UI 'btnFolder').Add_Click({
     $d = Join-Path (Get-GtDataDir) 'backups'
@@ -369,7 +369,7 @@ function Invoke-LearnRecord([string]$kind) {
         }
         $names = @($found | ForEach-Object { $_.Key } | Select-Object -Unique)
         if ($names.Count -gt 1) {
-            $ans = [Windows.MessageBox]::Show("These $($names.Count) options changed: $($names -join ', ').`n`nRecord all of them as $kind? Choose No if you changed more than one thing and want to start over with a new snapshot.", 'GameTuner', 'YesNo', 'Question')
+            $ans = [Windows.MessageBox]::Show("These $($names.Count) options changed: $($names -join ', ').`n`nRecord all of them as $kind? Choose No if you changed more than one thing and want to start over with a new snapshot.", 'SM Tuner', 'YesNo', 'Question')
             if ($ans -ne 'Yes') { (LUI 'tbLearnLog').Text = 'Nothing recorded. Take a new snapshot and change one option at a time.'; return }
         }
         $done = @(Compare-GtSnapshot $g $files $kind $label -Commit)
@@ -401,7 +401,7 @@ function Show-LearnDialog($g, [string]$shot = '') {
     (LUI 'btnLow').Add_Click({ Invoke-LearnRecord 'low' })
     (LUI 'btnHigh').Add_Click({ Invoke-LearnRecord 'high' })
     (LUI 'btnForget').Add_Click({
-        $ans = [Windows.MessageBox]::Show("Forget everything the app learned about $($script:LG.name)?", 'GameTuner', 'YesNo', 'Question')
+        $ans = [Windows.MessageBox]::Show("Forget everything the app learned about $($script:LG.name)?", 'SM Tuner', 'YesNo', 'Question')
         if ($ans -eq 'Yes') { Clear-GtLearned $script:LG.id; (LUI 'tbLearnLog').Text = 'Forgotten. Take a new snapshot to start again.'; Update-LearnView }
     })
     (LUI 'btnLearnClose').Add_Click({ $script:LW.Close() })
@@ -436,9 +436,8 @@ function Update-SensView {
     }
 }
 
-function Show-SensDialog([string]$shot = '') {
-    $w = New-GtDialog 'Sens.xaml'
-    $script:SW = $w
+function Initialize-GtSensPage($page) {
+    $script:SW = $page
     $d = Get-GtSensSaved
     (SUI 'tbDpi').Text = "$($d.Dpi)"; (SUI 'tbSens').Text = "$($d.Sens)"
     switch ($d.Game) { 'r6' { (SUI 'rbSR6').IsChecked = $true } 'cod' { (SUI 'rbSCod').IsChecked = $true } default { (SUI 'rbSApex').IsChecked = $true } }
@@ -446,17 +445,33 @@ function Show-SensDialog([string]$shot = '') {
     (SUI 'tbDpi').Add_TextChanged({ Update-SensView })
     (SUI 'tbSens').Add_TextChanged({ Update-SensView })
     foreach ($n in 'rbSApex', 'rbSR6', 'rbSCod') { (SUI $n).Add_Checked({ Update-SensView }) }
-    (SUI 'btnSensClose').Add_Click({ $script:SW.Close() })
-    $w.Add_Closing({
-        $ci = [Globalization.CultureInfo]::InvariantCulture; $ns = [Globalization.NumberStyles]::Float
-        $dpi = 0.0; $sens = 0.0
-        if ([double]::TryParse((SUI 'tbDpi').Text, $ns, $ci, [ref]$dpi) -and [double]::TryParse((SUI 'tbSens').Text.Replace(',', '.'), $ns, $ci, [ref]$sens) -and $dpi -gt 0 -and $sens -gt 0) {
-            $src = 'apex'; if ((SUI 'rbSR6').IsChecked) { $src = 'r6' } elseif ((SUI 'rbSCod').IsChecked) { $src = 'cod' }
-            Save-GtSens ([pscustomobject]@{ Dpi = $dpi; Game = $src; Sens = $sens })
-        }
-    })
-    Add-GtDialogShot $w $shot
-    [void]$w.ShowDialog()
+}
+
+# remembers what was typed, if it is usable
+function Save-GtSensPage {
+    $ci = [Globalization.CultureInfo]::InvariantCulture; $ns = [Globalization.NumberStyles]::Float
+    $dpi = 0.0; $sens = 0.0
+    if ([double]::TryParse((SUI 'tbDpi').Text, $ns, $ci, [ref]$dpi) -and [double]::TryParse((SUI 'tbSens').Text.Replace(',', '.'), $ns, $ci, [ref]$sens) -and $dpi -gt 0 -and $sens -gt 0) {
+        $src = 'apex'; if ((SUI 'rbSR6').IsChecked) { $src = 'r6' } elseif ((SUI 'rbSCod').IsChecked) { $src = 'cod' }
+        Save-GtSens ([pscustomobject]@{ Dpi = $dpi; Game = $src; Sens = $sens })
+    }
+}
+
+# ---- the three areas of the window
+function New-GtPage([string]$file, [string]$slot) {
+    $x = Get-Content -LiteralPath (Join-Path $script:Root "lib\$file") -Raw -Encoding UTF8
+    $page = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$x)))
+    [void](UI $slot).Children.Add($page)
+    return $page
+}
+
+function Show-GtArea([string]$area) {
+    if ((UI 'pageSens').Visibility -eq 'Visible' -and $area -ne 'Sens') { Save-GtSensPage }
+    foreach ($n in 'Game', 'Sens', 'Monitor') {
+        $v = 'Collapsed'; if ($n -eq $area) { $v = 'Visible' }
+        (UI "page$n").Visibility = $v
+    }
+    if ($area -eq 'Monitor') { Open-GtMonitorPage }
 }
 
 # ---- updates: only ever from the GitHub repository the user entered, and only after a yes
@@ -465,45 +480,50 @@ function Invoke-UpdateCheck([bool]$silent) {
     if (-not $src) {
         if ($silent) { return }
         Add-Type -AssemblyName Microsoft.VisualBasic
-        $ans = [Microsoft.VisualBasic.Interaction]::InputBox("Enter the GitHub repository that holds GameTuner, as owner/name (for example yourname/GameTuner). The app will check it for new versions.", 'Where should updates come from?', '')
+        $ans = [Microsoft.VisualBasic.Interaction]::InputBox("Enter the GitHub repository that holds SM Tuner, as owner/name (for example yourname/GameTuner). The app will check it for new versions.", 'Where should updates come from?', '')
         if (-not $ans.Trim()) { return }
         $src = Set-GtUpdateSource $ans
     }
     $mine = Get-GtLocalVersion
     try { $theirs = Get-GtRemoteVersion $src }
     catch {
-        if (-not $silent) { [void][Windows.MessageBox]::Show("Could not reach $($src.Repo). Check the name and your connection.`n`n$($_.Exception.Message)", 'GameTuner') }
+        if (-not $silent) { [void][Windows.MessageBox]::Show("Could not reach $($src.Repo). Check the name and your connection.`n`n$($_.Exception.Message)", 'SM Tuner') }
         return
     }
     if ($theirs -le $mine) {
-        if (-not $silent) { [void][Windows.MessageBox]::Show("You are up to date (version $mine).", 'GameTuner') }
+        if (-not $silent) { [void][Windows.MessageBox]::Show("You are up to date (version $mine).", 'SM Tuner') }
         return
     }
-    $ans = [Windows.MessageBox]::Show("Version $theirs is available (you have $mine).`n`nInstall it now? Your PC profile, backups and learned scales are kept. The app restarts afterwards.", 'GameTuner', 'YesNo', 'Question')
+    $ans = [Windows.MessageBox]::Show("Version $theirs is available (you have $mine).`n`nInstall it now? Your PC profile, backups and learned scales are kept. The app restarts afterwards.", 'SM Tuner', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
+    (UI 'navGame').IsChecked = $true
     Set-Status 'Downloading the update...'
     $win.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Render)
     try { [void](Install-GtUpdate $src) }
-    catch { [void][Windows.MessageBox]::Show("The update was not installed.`n`n$($_.Exception.Message)", 'GameTuner'); Set-Status 'Update failed. Nothing was changed.'; return }
+    catch { [void][Windows.MessageBox]::Show("The update was not installed.`n`n$($_.Exception.Message)", 'SM Tuner'); Set-Status 'Update failed. Nothing was changed.'; return }
     Start-Process powershell.exe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"")
     $win.Close()
 }
 
 (UI 'btnUpdate').Add_Click({
-    try { Invoke-UpdateCheck $false } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    try { Invoke-UpdateCheck $false } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
 
 (UI 'btnLearn').Add_Click({
     try {
         $sel = (UI 'lbGames').SelectedItem
         if ($sel -and $sel.Game.learn) { Show-LearnDialog $sel.Game }
-    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
-(UI 'btnMonitor').Add_Click({
-    try { Show-MonitorDialog } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
-})
-(UI 'btnSens').Add_Click({
-    try { Show-SensDialog } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+Initialize-GtSensPage (New-GtPage 'Sens.xaml' 'pageSens')
+Initialize-GtMonitorPage (New-GtPage 'Monitor.xaml' 'pageMonitor')
+foreach ($n in 'Game', 'Sens', 'Monitor') {
+    (UI "nav$n").Tag = $n
+    (UI "nav$n").Add_Checked({ try { Show-GtArea $this.Tag } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') } })
+}
+$win.Add_Closing({
+    try { Save-GtSensPage } catch { }
+    Close-GtMonitors $script:Monitors; $script:Monitors = @()
 })
 
 # ----------------------------------------------------------------- start
@@ -516,27 +536,26 @@ $win.Add_Loaded({
         $tiles = (UI 'lbGames').Items
         for ($i = 0; $i -lt $tiles.Count; $i++) { if ($tiles[$i].Status -like 'Settings found*') { (UI 'lbGames').SelectedIndex = $i; break } }
         Set-Status 'Ready. Pick a game and press Scan & optimize.'
-        $win.Title = "GameTuner $(Get-GtLocalVersion)"
+        $win.Title = "SM Tuner $(Get-GtLocalVersion)"
         if (-not $Screenshot -and -not $Dialog) {
             $win.Dispatcher.BeginInvoke([Action]{ try { Invoke-UpdateCheck $true } catch { } }, [Windows.Threading.DispatcherPriority]::ApplicationIdle) | Out-Null
         }
-        if ($Dialog) {
+        if ($Dialog -eq 'learn') {
             $win.Dispatcher.BeginInvoke([Action]{
-                if ($Dialog -eq 'learn') {
-                    $g = $script:Games | Where-Object { $_.id -eq 'r6siege' } | Select-Object -First 1
-                    Show-LearnDialog $g $Screenshot
-                } elseif ($Dialog -eq 'monitor') { Show-MonitorDialog $Screenshot }
-                else { Show-SensDialog $Screenshot }
+                $g = $script:Games | Where-Object { $_.id -eq 'r6siege' } | Select-Object -First 1
+                Show-LearnDialog $g $Screenshot
                 $win.Close()
             }, [Windows.Threading.DispatcherPriority]::ApplicationIdle) | Out-Null
-        } elseif ($Screenshot) {
+        } elseif ($Dialog -eq 'sens') { (UI 'navSens').IsChecked = $true }
+        elseif ($Dialog -eq 'monitor') { (UI 'navMonitor').IsChecked = $true }
+        elseif ($Screenshot) {
             (UI 'tbObserved').Text = '110'
             Invoke-Scan
         }
-    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+    } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') }
 })
 
-if ($Screenshot -and -not $Dialog) {
+if ($Screenshot -and $Dialog -ne 'learn') {
     $win.Add_ContentRendered({
         $script:ShotTimer = New-Object Windows.Threading.DispatcherTimer
         $script:ShotTimer.Interval = [TimeSpan]::FromMilliseconds(1200)
