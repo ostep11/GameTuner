@@ -12,7 +12,7 @@
     </StackPanel>
     <DockPanel Grid.Row="1">
       <TextBlock Text="Main monitor" Style="{DynamicResource Heading}" Margin="0,0,12,0" VerticalAlignment="Center"/>
-      <ComboBox x:Name="cbMain" Width="380" Height="30" VerticalContentAlignment="Center"/>
+      <ComboBox x:Name="cbMain" Width="380"/>
       <Button x:Name="btnIdentify" Style="{DynamicResource NeoButton}" Content="Show numbers" Padding="14,9" ToolTip="Shows each monitor's number on its own screen for a few seconds."/>
       <Button x:Name="btnMonScan" Style="{DynamicResource NeoButton}" Content="Scan again" Padding="14,9" HorizontalAlignment="Left"/>
     </DockPanel>
@@ -21,7 +21,11 @@
               BorderThickness="0" RowBackground="Transparent" AlternatingRowBackground="Transparent" SelectionMode="Single"
               Foreground="#26312E" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
-        <DataGridCheckBoxColumn Header="Apply" Binding="{Binding Apply, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="56"/>
+        <DataGridTemplateColumn Header="Apply" Width="56" MinWidth="56">
+          <DataGridTemplateColumn.CellTemplate><DataTemplate>
+            <CheckBox IsChecked="{Binding Apply, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn Header="Monitor" Binding="{Binding Monitor}" IsReadOnly="True" Width="200"/>
         <DataGridTextColumn Header="Setting" Binding="{Binding Setting}" IsReadOnly="True" Width="140" FontWeight="SemiBold"/>
         <DataGridTextColumn Header="Main has" Binding="{Binding Main}" IsReadOnly="True" Width="90"/>
@@ -43,7 +47,7 @@
         <Button x:Name="btnMonApply" Style="{DynamicResource NeoPrimary}" Content="Apply checked"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal">
-        <ComboBox x:Name="cbSide" Width="210" Height="30" VerticalContentAlignment="Center" Margin="8,0,0,0" ToolTip="The monitor that Match by eye and Undo work on."/>
+        <ComboBox x:Name="cbSide" Width="330" Margin="8,0,0,0" ToolTip="The monitor that Match by eye and Undo work on."/>
         <Button x:Name="btnEye" Style="{DynamicResource NeoButton}" Content="Match by eye"/>
         <Button x:Name="btnMonUndo" Style="{DynamicResource NeoButton}" Content="Undo"/>
       </StackPanel>
