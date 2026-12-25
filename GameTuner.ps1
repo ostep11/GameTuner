@@ -75,6 +75,11 @@ if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
     exit $LASTEXITCODE
 }
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
+# without its own id the taskbar would file the window under PowerShell and show that icon
+try {
+    Add-Type -Namespace GtShell -Name Taskbar -MemberDefinition '[DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SetCurrentProcessExplicitAppUserModelID(string id);'
+    [void][GtShell.Taskbar]::SetCurrentProcessExplicitAppUserModelID('SMTuner')
+} catch { }
 
 Add-Type -TypeDefinition @'
 public class GtRow {
@@ -97,6 +102,9 @@ $xaml = Get-Content -LiteralPath (Join-Path $script:Root 'lib\Window.xaml') -Raw
 
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$xaml)))
 function UI([string]$n) { return $win.FindName($n) }
+
+$script:IconFile = Join-Path $script:Root 'lib\sm-tuner.ico'
+if (Test-Path -LiteralPath $script:IconFile) { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$script:IconFile) }
 
 $script:Games = @(Get-GtGames $script:Root)
 $script:Last = $null      # last optimizer result
