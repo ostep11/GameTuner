@@ -187,6 +187,7 @@ function Set-Gauge([double]$now, [double]$after, [double]$target, [double]$scale
     (UI 'pNow').Data = New-GtArc 135 (& $ang $now)
     $ta = (& $ang $target) * [math]::PI / 180
     $ln = UI 'lnTarget'
+    $ln.Visibility = 'Visible'
     $ln.X1 = 135 + 100 * [math]::Cos($ta); $ln.Y1 = 135 + 100 * [math]::Sin($ta)
     $ln.X2 = 135 + 124 * [math]::Cos($ta); $ln.Y2 = 135 + 124 * [math]::Sin($ta)
 }
