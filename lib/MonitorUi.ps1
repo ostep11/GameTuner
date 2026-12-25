@@ -1,4 +1,4 @@
-# MonitorUi.ps1 - the "Monitor color match" window and the side by side test screen.
+# MonitorUi.ps1 - the "Monitor color match" area and the side by side test screen.
 
 function MUI([string]$n) { return $script:MW.FindName($n) }
 
@@ -128,9 +128,9 @@ function Invoke-GtMonitorScan {
 
 function Invoke-GtMonitorApplyChecked {
     $chosen = @((MUI 'dgMon').ItemsSource | Where-Object { $_.Apply -and $null -ne $_.Plan.Value })
-    if ($chosen.Count -eq 0) { [void][Windows.MessageBox]::Show('No changes are ticked.', 'GameTuner'); return }
+    if ($chosen.Count -eq 0) { [void][Windows.MessageBox]::Show('No changes are ticked.', 'SM Tuner'); return }
     $names = @($chosen | ForEach-Object { $_.Monitor } | Select-Object -Unique)
-    $ans = [Windows.MessageBox]::Show("Change $($chosen.Count) setting(s) on $($names -join ' and ')?`n`nThe current values are saved first, and Undo puts them back.", 'GameTuner', 'YesNo', 'Question')
+    $ans = [Windows.MessageBox]::Show("Change $($chosen.Count) setting(s) on $($names -join ' and ')?`n`nThe current values are saved first, and Undo puts them back.", 'SM Tuner', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
     (MUI 'tbMonStatus').Text = 'Writing to the monitors...'
     $script:MW.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Render)
@@ -149,8 +149,8 @@ function Invoke-GtMonitorUndo {
     $t = Get-GtSelectedSide
     if (-not $t) { return }
     $b = @(Get-GtMonitorBackups $t) | Select-Object -First 1
-    if (-not $b) { [void][Windows.MessageBox]::Show("Nothing to undo for $($t.Label).", 'GameTuner'); return }
-    $ans = [Windows.MessageBox]::Show("Put $($t.Label) back to how it was at $($b.Data.Created)?", 'GameTuner', 'YesNo', 'Question')
+    if (-not $b) { [void][Windows.MessageBox]::Show("Nothing to undo for $($t.Label).", 'SM Tuner'); return }
+    $ans = [Windows.MessageBox]::Show("Put $($t.Label) back to how it was at $($b.Data.Created)?", 'SM Tuner', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
     Restore-GtMonitorBackup $t $b
     Update-GtMonitorPlan
@@ -167,7 +167,7 @@ function Show-GtEyeMatch {
         $backup = Save-GtMonitorBackup $side
         $user = @($side.Presets | Where-Object { $script:GtUserPresets -contains $_ }) | Select-Object -First 1
         if ($user -and ($script:GtUserPresets -notcontains (Get-GtPresetValue $side))) {
-            $ans = [Windows.MessageBox]::Show("Switch $($side.Label) to its User color mode?`n`nRed, green and blue can usually only be adjusted in that mode. Undo puts it back.", 'GameTuner', 'YesNo', 'Question')
+            $ans = [Windows.MessageBox]::Show("Switch $($side.Label) to its User color mode?`n`nRed, green and blue can usually only be adjusted in that mode. Undo puts it back.", 'SM Tuner', 'YesNo', 'Question')
             if ($ans -eq 'Yes') { [void](Set-GtMonitorPreset $side $user $backup) }
         }
     }
@@ -247,6 +247,7 @@ function Show-GtEyeMatch {
         $script:EyeTimer.Stop()
         foreach ($w in $script:EyeWins) { $w.Close() }
     }
+    [void]$win.Activate()
 
     if ($side.Values.Count -gt 0) {
         if ($script:EyeRevert) {
@@ -261,7 +262,8 @@ function Show-GtEyeMatch {
     elseif ($side.Values.Count -gt 0) { (MUI 'tbMonStatus').Text = "Kept your changes on $($side.Label). The Now column shows its settings." }
 }
 
-function Show-MonitorDialog([string]$shot = '') {
+# wires up the monitor area once, when the app starts. The monitors are not read until it is opened.
+function Initialize-GtMonitorPage($page) {
     if (-not ('GtMonRow' -as [type])) {
         Add-Type -TypeDefinition @'
 public class GtMonRow {
@@ -277,8 +279,7 @@ public class GtMonRow {
 }
 '@
     }
-    $w = New-GtDialog 'Monitor.xaml'
-    $script:MW = $w
+    $script:MW = $page
     $script:Monitors = @()
     $script:SideMonitors = @()
     $script:Filling = $false
@@ -291,18 +292,21 @@ public class GtMonRow {
     })
     (MUI 'btnMonScan').Add_Click({ try { Invoke-GtMonitorScan } catch { (MUI 'tbMonStatus').Text = $_.Exception.Message } })
     (MUI 'btnIdentify').Add_Click({ try { Show-GtIdentify } catch { (MUI 'tbMonStatus').Text = $_.Exception.Message } })
-    (MUI 'btnMonApply').Add_Click({ try { Invoke-GtMonitorApplyChecked } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') } })
-    (MUI 'btnMonUndo').Add_Click({ try { Invoke-GtMonitorUndo } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') } })
-    (MUI 'btnEye').Add_Click({ try { Show-GtEyeMatch } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') } })
+    (MUI 'btnMonApply').Add_Click({ try { Invoke-GtMonitorApplyChecked } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') } })
+    (MUI 'btnMonUndo').Add_Click({ try { Invoke-GtMonitorUndo } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') } })
+    (MUI 'btnEye').Add_Click({ try { Show-GtEyeMatch } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'SM Tuner') } })
     (MUI 'btnMonCopy').Add_Click({
         try {
             $m = Get-GtSelectedMain
             if ($m) { [Windows.Clipboard]::SetText((Format-GtMonitorReport $script:Monitors $m)); (MUI 'tbMonStatus').Text = 'Settings list copied.' }
         } catch { (MUI 'tbMonStatus').Text = $_.Exception.Message }
     })
-    (MUI 'btnMonClose').Add_Click({ $script:MW.Close() })
-    $w.Add_ContentRendered({ try { Invoke-GtMonitorScan } catch { (MUI 'tbMonStatus').Text = $_.Exception.Message } })
-    Add-GtDialogShot $w $shot
-    try { [void]$w.ShowDialog() }
-    finally { Close-GtMonitors $script:Monitors; $script:Monitors = @() }
+    $script:MonitorsRead = $false
+}
+
+# first visit reads the monitors, after the page has had a chance to draw
+function Open-GtMonitorPage {
+    if ($script:MonitorsRead) { return }
+    $script:MonitorsRead = $true
+    $script:MW.Dispatcher.BeginInvoke([Action]{ try { Invoke-GtMonitorScan } catch { (MUI 'tbMonStatus').Text = $_.Exception.Message } }, [Windows.Threading.DispatcherPriority]::Background) | Out-Null
 }

@@ -1,6 +1,11 @@
-GameTuner
-=========
+SM Tuner
+========
 Double-click  Start-GameTuner.bat
+
+One window with three areas, picked at the top: Game tuner, Sensitivity and Monitor color match.
+(File and folder names still say GameTuner, so installed copies keep updating.)
+
+GAME TUNER
 
 1. Your PC is detected once and saved (editable in the left card).
 2. Pick a game tile. The app reads that game's REAL settings file.
@@ -24,7 +29,7 @@ the number that changed and uses it from then on. Repeat per option. Only number
 itself wrote are ever used. What it learned lives in %LOCALAPPDATA%\GameTuner\learned.
 
 MONITOR COLOR MATCH
-"Monitor color match" (left panel) reads the picture settings of the monitor you like and shows
+The "Monitor color match" area reads the picture settings of the monitor you like and shows
 what to set your other monitors to: color preset, brightness, contrast, red / green / blue and
 more, whatever each monitor lets the PC see. "Apply checked" writes them to the monitors after
 saving the old values ("Undo" puts them back). "Match by eye" shows the same test colors on both
@@ -36,6 +41,6 @@ percentages to type in with its buttons.
 To print the list without opening the app:  powershell -File GameTuner.ps1 -MonitorReport
 
 MOUSE SENSITIVITY
-"Mouse sensitivity" (top of the left panel) converts your sensitivity between Apex Legends,
+The "Sensitivity" area converts your sensitivity between Apex Legends,
 Rainbow Six Siege and Call of Duty so a full turn covers the same distance on your mousepad.
 Hip-fire only: aim-down-sights multipliers and field of view are not converted.
