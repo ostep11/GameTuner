@@ -168,7 +168,7 @@ function Get-GtMonitorPlan($main, $target) {
         $mv = $main.Values[$code]
         $tv = $null
         if ($target.Values.ContainsKey($code)) { $tv = $target.Values[$code] }
-        $row = [pscustomobject]@{ Code = $code; Setting = $s.Name; Main = ''; Now = '--'; SetTo = ''; Value = $null; CanApply = $false; Note = '' }
+        $row = [pscustomobject]@{ Code = $code; Setting = $s.Name; Main = ''; Now = '--'; SetTo = ''; Value = $null; CanApply = $false; Tick = $true; Note = '' }
 
         if ($code -eq 0x14) {
             if ($mainPreset -eq 0) { continue }
@@ -191,8 +191,9 @@ function Get-GtMonitorPlan($main, $target) {
         }
 
         if ($mv.Max -le 0) { continue }
-        # with a fixed preset on the main monitor its red / green / blue numbers are not in use
-        if (($script:GtGainCodes -contains $code) -and -not $mainIsUser) { continue }
+        # with a fixed preset (6500K and so on) some monitors use these numbers and some ignore
+        # them, so they are listed but left unticked
+        $optional = ($script:GtGainCodes -contains $code) -and -not $mainIsUser
         $row.Main = Format-GtLevel $mv
         if ($tv -and $tv.Max -gt 0) {
             $new = ConvertTo-GtScaled $mv.Cur $mv.Max $tv.Max
@@ -200,6 +201,7 @@ function Get-GtMonitorPlan($main, $target) {
             $row.Value = $new
             $row.SetTo = Format-GtLevel ([pscustomobject]@{ Cur = $new; Max = $tv.Max })
             $row.CanApply = ($new -ne $tv.Cur)
+            if ($optional -and $row.CanApply) { $row.Tick = $false; $row.Note = 'Optional: may do nothing on a fixed color preset.' }
         } else {
             $row.SetTo = '{0}%' -f (ConvertTo-GtScaled $mv.Cur $mv.Max 100)
             $row.Note = 'The PC cannot set this one. Use the monitor buttons.'
@@ -364,12 +366,16 @@ function Restore-GtMonitorBackup($m, $backup) {
     $old = @($b.Values)
     $p = $old | Where-Object { $_.Code -eq 0x14 } | Select-Object -First 1
     if ($p) { [void][GtDdc]::Write($m.Handle, [byte]0x14, ([int]$p.Value -band 0xFF)); Start-Sleep -Milliseconds 600 }
-    # red / green / blue only belong to the old preset if it was a user one
+    # Numbers taken under a fixed preset go back only if the preset was never switched (the
+    # switch leaves them untouched). Only values that differ are written.
     $userBefore = (-not $p) -or ($script:GtUserPresets -contains ([int]$p.Value -band 0xFF))
+    Read-GtMonitorValues $m
     foreach ($v in $old) {
-        if ($v.Code -eq 0x14) { continue }
-        if (($script:GtGainCodes -contains [int]$v.Code) -and -not $userBefore) { continue }
-        [void][GtDdc]::Write($m.Handle, [byte]$v.Code, [int]$v.Value)
+        $code = [int]$v.Code
+        if ($code -eq 0x14) { continue }
+        if (($script:GtGainCodes -contains $code) -and -not $userBefore -and $b.SwitchedTo -gt 0) { continue }
+        if ($m.Values.ContainsKey($code) -and [int]$m.Values[$code].Cur -eq [int]$v.Value) { continue }
+        [void][GtDdc]::Write($m.Handle, [byte]$code, [int]$v.Value)
     }
     Remove-Item -LiteralPath $backup.Path -Force
     Read-GtMonitorValues $m

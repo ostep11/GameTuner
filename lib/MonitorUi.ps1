@@ -80,7 +80,7 @@ function Update-GtMonitorPlan {
     foreach ($t in $script:SideMonitors) {
         foreach ($r in (Get-GtMonitorPlan $main $t)) {
             $row = New-Object GtMonRow
-            $row.Apply = $r.CanApply; $row.Monitor = $t.Label; $row.Setting = $r.Setting
+            $row.Apply = $r.CanApply -and $r.Tick; $row.Monitor = $t.Label; $row.Setting = $r.Setting
             $row.Main = $r.Main; $row.Now = $r.Now; $row.SetTo = $r.SetTo; $row.Note = $r.Note
             $row.Plan = $r; $row.Target = $t
             $rows.Add($row)
@@ -99,7 +99,7 @@ function Update-GtMonitorPlan {
     else {
         $deaf = @($script:SideMonitors | Where-Object { $_.Values.Count -eq 0 })
         foreach ($d in $deaf) { $msg += "$($d.Label) does not answer the PC. Turn on DDC/CI in its menu if it has that option. If not, type the numbers in with its buttons." }
-        if (@($rows | Where-Object { $_.Plan.CanApply }).Count -eq 0 -and $deaf.Count -eq 0) { $msg += 'The other monitors already have these numbers. If they still look different, use Match by eye.' }
+        if (@($rows | Where-Object { $_.Plan.CanApply -and $_.Plan.Tick }).Count -eq 0 -and $deaf.Count -eq 0) { $msg += 'The other monitors already have these numbers. If they still look different, use Match by eye.' }
         else { $msg += 'These numbers are a starting point. Two different panels can show the same number differently, so finish with Match by eye.' }
     }
     (MUI 'tbMonStatus').Text = ($msg -join ' ')
