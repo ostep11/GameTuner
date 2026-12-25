@@ -215,6 +215,8 @@
           <Button x:Name="btnUpdate" Style="{StaticResource NeoButton}" Content="Check for updates" Margin="4,8,0,8" Padding="14,9"/>
         </StackPanel>
 
+        <Button x:Name="btnMonitor" Style="{StaticResource NeoButton}" Content="Monitor color match" Margin="-6,0,0,6" Padding="14,9" HorizontalAlignment="Left"/>
+
         <TextBlock Text="Graphics card" Style="{StaticResource Heading}"/>
         <TextBox x:Name="tbGpu" Style="{StaticResource NeoInput}"/>
         <Grid>

@@ -23,6 +23,16 @@ to its lowest value in-game, quit the game, then press "I set it to the lowest".
 the number that changed and uses it from then on. Repeat per option. Only numbers the game
 itself wrote are ever used. What it learned lives in %LOCALAPPDATA%\GameTuner\learned.
 
+MONITOR COLOR MATCH
+"Monitor color match" (left panel) reads the picture settings of the monitor you like and shows
+what to set your other monitors to: color preset, brightness, contrast, red / green / blue and
+more, whatever each monitor lets the PC see. "Apply checked" writes them to the monitors after
+saving the old values ("Undo" puts them back). "Match by eye" shows the same test colors on both
+screens with live sliders, because two different panels can look different on the same numbers.
+It needs DDC/CI turned on in each monitor's on-screen menu. A monitor without it gets a list of
+percentages to type in with its buttons.
+To print the list without opening the app:  powershell -File GameTuner.ps1 -MonitorReport
+
 MOUSE SENSITIVITY
 "Mouse sensitivity" (top of the left panel) converts your sensitivity between Apex Legends,
 Rainbow Six Siege and Call of Duty so a full turn covers the same distance on your mousepad.

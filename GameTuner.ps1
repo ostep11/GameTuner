@@ -1,6 +1,7 @@
 ﻿# GameTuner - scans a game's real settings files and tunes them toward your FPS target.
 #   GUI:  Start-GameTuner.bat
 #   CLI:  powershell -File GameTuner.ps1 -Cli -GameId cod -Observed 110 [-Mode Balanced|Visibility|Quality] [-Apply]
+#         powershell -File GameTuner.ps1 -MonitorReport [-MainMonitor 2]   (reads only)
 param(
     [switch]$Cli,
     [string]$GameId = '',
@@ -8,7 +9,9 @@ param(
     [string]$Mode = '',
     [switch]$Apply,
     [string]$Screenshot = '',
-    [string]$Dialog = ''
+    [string]$Dialog = '',
+    [switch]$MonitorReport,
+    [int]$MainMonitor = 0
 )
 $ErrorActionPreference = 'Stop'
 $script:Root = $PSScriptRoot
@@ -16,6 +19,8 @@ $script:Root = $PSScriptRoot
 . (Join-Path $script:Root 'lib\Engine.ps1')
 . (Join-Path $script:Root 'lib\Sens.ps1')
 . (Join-Path $script:Root 'lib\Update.ps1')
+. (Join-Path $script:Root 'lib\Monitor.ps1')
+. (Join-Path $script:Root 'lib\MonitorUi.ps1')
 
 # ----------------------------------------------------------------- shared
 function Get-GtActiveProfile {
@@ -25,6 +30,19 @@ function Get-GtActiveProfile {
 }
 
 function Show-GtFriendlyKey([string]$k) { return ($k -replace '@.*$', '') }
+
+# ----------------------------------------------------------------- monitor report
+if ($MonitorReport) {
+    $mons = @(Get-GtMonitors)
+    if ($mons.Count -eq 0) { 'No monitors could be read.'; exit 1 }
+    $main = $mons | Where-Object { $_.Number -eq $MainMonitor } | Select-Object -First 1
+    if (-not $main) { $main = $mons | Where-Object { $_.Key -eq (Get-GtMainMonitorKey) } | Select-Object -First 1 }
+    if (-not $main) { $main = $mons | Where-Object { $_.Primary } | Select-Object -First 1 }
+    if (-not $main) { $main = $mons[0] }
+    Format-GtMonitorReport $mons $main
+    Close-GtMonitors $mons
+    exit 0
+}
 
 # ----------------------------------------------------------------- CLI
 if ($Cli) {
@@ -481,6 +499,9 @@ function Invoke-UpdateCheck([bool]$silent) {
         if ($sel -and $sel.Game.learn) { Show-LearnDialog $sel.Game }
     } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
 })
+(UI 'btnMonitor').Add_Click({
+    try { Show-MonitorDialog } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
+})
 (UI 'btnSens').Add_Click({
     try { Show-SensDialog } catch { [void][Windows.MessageBox]::Show($_.Exception.Message, 'GameTuner') }
 })
@@ -504,7 +525,8 @@ $win.Add_Loaded({
                 if ($Dialog -eq 'learn') {
                     $g = $script:Games | Where-Object { $_.id -eq 'r6siege' } | Select-Object -First 1
                     Show-LearnDialog $g $Screenshot
-                } else { Show-SensDialog $Screenshot }
+                } elseif ($Dialog -eq 'monitor') { Show-MonitorDialog $Screenshot }
+                else { Show-SensDialog $Screenshot }
                 $win.Close()
             }, [Windows.Threading.DispatcherPriority]::ApplicationIdle) | Out-Null
         } elseif ($Screenshot) {
