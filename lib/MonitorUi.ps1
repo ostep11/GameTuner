@@ -102,6 +102,7 @@ function Update-GtMonitorPlan {
         if (@($rows | Where-Object { $_.Plan.CanApply -and $_.Plan.Tick }).Count -eq 0 -and $deaf.Count -eq 0) { $msg += 'The other monitors already have these numbers. If they still look different, use Match by eye.' }
         else { $msg += 'These numbers are a starting point. Two different panels can show the same number differently, so finish with Match by eye.' }
     }
+    if ($main.Values.Count -gt 0) { $msg += Get-GtMatchFactors $script:Monitors $main }
     (MUI 'tbMonStatus').Text = ($msg -join ' ')
 }
 
