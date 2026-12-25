@@ -20,6 +20,7 @@ $script:Root = $PSScriptRoot
 . (Join-Path $script:Root 'lib\Sens.ps1')
 . (Join-Path $script:Root 'lib\Update.ps1')
 . (Join-Path $script:Root 'lib\Monitor.ps1')
+. (Join-Path $script:Root 'lib\MonitorSpecs.ps1')
 . (Join-Path $script:Root 'lib\MonitorUi.ps1')
 
 # ----------------------------------------------------------------- shared

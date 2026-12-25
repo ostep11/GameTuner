@@ -34,6 +34,8 @@ what to set your other monitors to: color preset, brightness, contrast, red / gr
 more, whatever each monitor lets the PC see. "Apply checked" writes them to the monitors after
 saving the old values ("Undo" puts them back). "Match by eye" shows the same test colors on both
 screens with live sliders, because two different panels can look different on the same numbers.
+The suggestions also factor in each model: its rated brightness (data\monitors.json) and the
+white it reports to Windows. These are factory figures, so finish with "Match by eye".
 It needs DDC/CI turned on in each monitor's on-screen menu. A monitor without it gets a list of
 percentages to type in with its buttons.
 To print the list without opening the app:  powershell -File GameTuner.ps1 -MonitorReport
