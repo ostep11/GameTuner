@@ -1,0 +1,14 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Match by eye" Width="640" SizeToContent="Height" ResizeMode="NoResize" Topmost="True"
+        Background="{DynamicResource Bg}" FontFamily="Segoe UI" FontSize="13" Foreground="{DynamicResource Ink}">
+  <StackPanel Margin="22,16,22,12">
+    <TextBlock x:Name="tbEyeHelp" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,10"
+               Text="Compare the two screens. Match brightness on the white and dark grey squares first, then use red, green and blue until the white and grey look the same tint."/>
+    <StackPanel x:Name="spSliders"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,-8,0">
+      <Button x:Name="btnEyeRevert" Style="{DynamicResource NeoButton}" Content="Put it back"/>
+      <Button x:Name="btnEyeKeep" Style="{DynamicResource NeoPrimary}" Content="Keep these"/>
+    </StackPanel>
+  </StackPanel>
+</Window>
