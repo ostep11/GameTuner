@@ -331,7 +331,7 @@ function Show-GtMessage([string]$text, [string]$title = 'SM Tuner', [string]$but
         $w.FindName('tbMessage').Text = $text
         $yes = $w.FindName('btnYes'); $no = $w.FindName('btnNo')
         if ($buttons -eq 'YesNo') { $yes.Content = 'Yes' }
-        elseif ($AskText) { $no.Content = 'Cancel'; $w.FindName('tbInput').Visibility = 'Visible' }
+        elseif ($AskText) { $no.Content = 'Cancel'; $w.FindName('tbInput').Visibility = 'Visible'; $w.Add_ContentRendered({ [void]$this.FindName('tbInput').Focus() }) }
         else { $no.Visibility = 'Collapsed'; $yes.IsCancel = $true }
         $yes.Add_Click({ [Windows.Window]::GetWindow($this).DialogResult = $true })
         $ok = $w.ShowDialog()

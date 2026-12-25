@@ -117,7 +117,41 @@
       </Setter>
     </Style>
 
+    <!-- right-click menu of the text boxes -->
+    <Style x:Key="NeoMenuItem" TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="b" CornerRadius="10" Padding="12,7" Margin="2" Background="Transparent">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{StaticResource Muted}" Margin="28,0,0,0"/>
+                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource InsetFill}"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <ContextMenu x:Key="NeoEditMenu">
+      <ContextMenu.Template>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border Margin="2,2,10,10" Padding="4" CornerRadius="14" Background="{StaticResource Bg}" BorderThickness="1" BorderBrush="{StaticResource Groove}" Effect="{DynamicResource ShDarkXS}">
+            <ItemsPresenter/>
+          </Border>
+        </ControlTemplate>
+      </ContextMenu.Template>
+      <MenuItem Style="{StaticResource NeoMenuItem}" Command="ApplicationCommands.Cut" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+      <MenuItem Style="{StaticResource NeoMenuItem}" Command="ApplicationCommands.Copy" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+      <MenuItem Style="{StaticResource NeoMenuItem}" Command="ApplicationCommands.Paste" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+    </ContextMenu>
+
     <Style x:Key="NeoInput" TargetType="TextBox">
+      <Setter Property="ContextMenu" Value="{StaticResource NeoEditMenu}"/>
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="Padding" Value="11,6"/>
       <Setter Property="Margin" Value="0,3,0,12"/>
@@ -190,6 +224,7 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
+      <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Trigger></Style.Triggers>
     </Style>
     <Style TargetType="DataGridRow">
       <Setter Property="Background" Value="Transparent"/>
@@ -331,7 +366,9 @@
                 </ToggleButton.Template>
               </ToggleButton>
               <ContentPresenter IsHitTestVisible="False" Margin="14,0,34,0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}">
+                <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></ContentPresenter.Resources>
+              </ContentPresenter>
               <Path IsHitTestVisible="False" Data="M 0,0 L 5,5 L 10,0" Stroke="{StaticResource Muted}" StrokeThickness="2.2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,2,14,0"
                     StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
               <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade" IsOpen="{TemplateBinding IsDropDownOpen}">
@@ -489,7 +526,7 @@
       <ContentControl Style="{StaticResource Slab}" Grid.Row="0" Padding="22,18,22,8">
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <ListBox x:Name="lbGames" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NeoTile}" SelectionMode="Single">
+          <ListBox x:Name="lbGames" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NeoTile}" SelectionMode="Single">
             <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
               <DataTemplate>

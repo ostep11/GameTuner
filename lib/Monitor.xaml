@@ -47,7 +47,7 @@
         <Button x:Name="btnMonApply" Style="{DynamicResource NeoPrimary}" Content="Apply checked"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal">
-        <ComboBox x:Name="cbSide" Width="210" Margin="8,0,0,0" ToolTip="The monitor that Match by eye and Undo work on."/>
+        <ComboBox x:Name="cbSide" Width="330" Margin="8,0,0,0" ToolTip="The monitor that Match by eye and Undo work on."/>
         <Button x:Name="btnEye" Style="{DynamicResource NeoButton}" Content="Match by eye"/>
         <Button x:Name="btnMonUndo" Style="{DynamicResource NeoButton}" Content="Undo"/>
       </StackPanel>
